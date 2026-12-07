@@ -26,9 +26,9 @@ import {
   type Face,
 } from "./model";
 
-const EDGE_SLOTS = ["UF", "UR", "UB", "UL", "DF", "DR", "DB", "DL", "FR", "FL", "BR", "BL"];
-const CORNER_SLOTS = ["UFR", "URB", "UBL", "ULF", "DRF", "DFL", "DLB", "DBR"];
-const CENTER_SLOTS: Face[] = ["U", "L", "F", "R", "B", "D"];
+export const EDGE_SLOTS = ["UF", "UR", "UB", "UL", "DF", "DR", "DB", "DL", "FR", "FL", "BR", "BL"];
+export const CORNER_SLOTS = ["UFR", "URB", "UBL", "ULF", "DRF", "DFL", "DLB", "DBR"];
+export const CENTER_SLOTS: Face[] = ["U", "L", "F", "R", "B", "D"];
 
 type StickerRef = { face: Face; index: number };
 
@@ -272,3 +272,39 @@ export async function applyAlgToState(
   return patternToState(parsed.pattern.applyAlg(alg), scheme);
 }
 
+
+const pieceTables = new WeakMap<ColorScheme, Map<string, number>>();
+function pieceTable(scheme: ColorScheme): Map<string, number> {
+  let t = pieceTables.get(scheme);
+  if (!t) {
+    t = new Map();
+    // Every cyclic rotation of each real piece's color sequence -> piece id (edges 0..11, corners 12..19).
+    const add = (names: string[], offset: number) =>
+      names.forEach((name, p) => {
+        const cols = [...name].map((f) => scheme[f as Face]);
+        for (let o = 0; o < cols.length; o++) t!.set([...cols.slice(o), ...cols.slice(0, o)].join(","), offset + p);
+      });
+    add(EDGE_SLOTS, 0);
+    add(CORNER_SLOTS, 12);
+    pieceTables.set(scheme, t);
+  }
+  return t;
+}
+
+/**
+ * Fast necessary check: every edge and corner shows a real piece (right colors,
+ * right handedness) and no piece appears twice. Much cheaper than stateToPattern,
+ * so it is used to prune searches before full validation.
+ */
+export function piecesLookReal(state: CubeState, scheme: ColorScheme = WESTERN_SCHEME): boolean {
+  const table = pieceTable(scheme);
+  let seen = 0;
+  for (const stickers of [EDGE_STICKERS, CORNER_STICKERS]) {
+    for (const slot of stickers) {
+      const p = table.get(slot.map((r) => state[r.face][r.index]).join(","));
+      if (p === undefined || seen & (1 << p)) return false;
+      seen |= 1 << p;
+    }
+  }
+  return true;
+}

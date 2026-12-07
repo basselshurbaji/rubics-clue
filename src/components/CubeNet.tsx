@@ -1,4 +1,5 @@
 import type { Color, CubeState, Face } from "../cube/model";
+import type { RGB } from "../scan/color";
 
 export const STICKER_HEX: Record<Color, string> = {
   white: "#f4f4f0",
@@ -24,10 +25,18 @@ interface Props {
   onStickerClick?: (face: Face, index: number) => void;
   /** Sticker size in px. */
   size?: number;
+  /** Stickers to outline as "please check", keyed like "F3". */
+  highlight?: ReadonlySet<string>;
+  /** Raw camera color per sticker, drawn as a small dot so the user can compare. */
+  measured?: Readonly<Record<Face, readonly RGB[]>>;
+  /** Show a letter on each sticker (W Y G B R O) so color is never the only cue. */
+  letters?: boolean;
 }
 
+const LETTER: Record<Color, string> = { white: "W", yellow: "Y", green: "G", blue: "B", red: "R", orange: "O" };
+
 /** Flat, unfolded view of the cube. Same sticker layout as `CubeState`. */
-export function CubeNet({ state, onStickerClick, size = 22 }: Props) {
+export function CubeNet({ state, onStickerClick, size = 22, highlight, measured, letters = true }: Props) {
   const gap = 2;
   const faceSize = size * 3 + gap * 2;
   const faceGap = 6;
@@ -61,7 +70,7 @@ export function CubeNet({ state, onStickerClick, size = 22 }: Props) {
               title={`${face}${i}`}
               disabled={!onStickerClick}
               onClick={() => onStickerClick?.(face, i)}
-              className="sticker"
+              className={highlight?.has(`${face}${i}`) ? "sticker doubt" : "sticker"}
               style={{
                 width: size,
                 height: size,
@@ -69,7 +78,13 @@ export function CubeNet({ state, onStickerClick, size = 22 }: Props) {
                 cursor: onStickerClick ? "pointer" : "default",
               }}
             >
-              {i === 4 ? <span className="face-label">{face}</span> : null}
+              {i === 4 ? (
+                <span className="face-label">{face}</span>
+              ) : measured ? (
+                <span className="measured" style={{ background: `rgb(${measured[face][i].map(Math.round).join(",")})` }} />
+              ) : letters ? (
+                <span className="sticker-letter">{LETTER[color]}</span>
+              ) : null}
             </button>
           ))}
         </div>

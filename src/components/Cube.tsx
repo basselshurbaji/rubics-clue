@@ -1,9 +1,12 @@
 import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
 import { TwistyPlayer } from "cubing/twisty";
 import type { Move } from "cubing/alg";
-import type { CubeState } from "../cube/model";
+import { WESTERN_SCHEME, type Color, type CubeState, type Face } from "../cube/model";
 import { parseMoves } from "../cube/moves";
 import {
+  CENTER_SLOTS,
+  CORNER_SLOTS,
+  EDGE_SLOTS,
   describeIssue,
   getKPuzzle,
   patternToState,
@@ -36,6 +39,8 @@ export interface CubeProps {
   speed?: number;
   /** Show the hidden back-side stickers floating behind the cube. */
   showHiddenStickers?: boolean;
+  /** Pieces to show in full color; everything else is dimmed. Omit to show all. */
+  highlight?: PieceFilter | null;
   /** Let the user orbit the camera by dragging. */
   draggable?: boolean;
   /** Fired after every state change (setState, each animated move, reset). */
@@ -57,6 +62,7 @@ export function Cube({
   speed = 1,
   showHiddenStickers = true,
   draggable = true,
+  highlight = null,
   onStateChange,
   className,
 }: CubeProps) {
@@ -101,6 +107,13 @@ export function Cube({
   useEffect(() => {
     if (playerRef.current) playerRef.current.experimentalDragInput = draggable ? "auto" : "none";
   }, [draggable]);
+
+  // Highlighting: dim every piece the filter rejects. Masks follow piece identity, so a
+  // highlighted piece stays highlighted wherever it moves.
+  const maskJson = JSON.stringify(buildMask(highlight));
+  useEffect(() => {
+    if (playerRef.current) playerRef.current.experimentalStickeringMaskOrbits = JSON.parse(maskJson);
+  }, [maskJson]);
 
   /** Runs `task` after everything already queued; skipped if cancelQueued() happens first. */
   function enqueue<T>(task: () => Promise<T>): Promise<T> {
@@ -193,3 +206,28 @@ export function Cube({
 }
 
 class CancelledError extends Error {}
+
+export type PieceKind = "center" | "edge" | "corner";
+export type PieceFilter = (piece: { kind: PieceKind; colors: Color[] }) => boolean;
+
+/** Highlight pieces whose colors are exactly one of `sets` (order ignored). */
+export function piecesWithColors(sets: readonly (readonly Color[])[]): PieceFilter {
+  return ({ colors }) => sets.some((set) => set.length === colors.length && set.every((c) => colors.includes(c)));
+}
+
+function buildMask(filter: PieceFilter | null) {
+  const orbit = (names: string[], kind: PieceKind) => ({
+    pieces: names.map((name) => {
+      const colors = [...name].map((f) => WESTERN_SCHEME[f as Face]);
+      const m = !filter || filter({ kind, colors }) ? "regular" : "dim";
+      return { facelets: colors.map(() => m) };
+    }),
+  });
+  return {
+    orbits: {
+      EDGES: orbit(EDGE_SLOTS, "edge"),
+      CORNERS: orbit(CORNER_SLOTS, "corner"),
+      CENTERS: orbit(CENTER_SLOTS, "center"),
+    },
+  };
+}

@@ -2,7 +2,12 @@
 
 Helps people understand the Rubik's cube and solve it, from beginner to advanced.
 
-**Step 1 (this commit): the cube component.** A 3D animated cube that can be set to any state and turned with standard notation.
+What's in it:
+
+- **Cube component:** a 3D animated cube that can be set to any state and turned with standard notation.
+- **Camera scan:** show the 6 faces in any order and any rotation. Auto-capture when steady, lighting correction, and a review step with uncertain stickers outlined.
+- **Course 1, "Your first solve":** 11 lessons. Lessons 1–3 cover pieces, notation and R U R' U'. In lessons 4–11 a coach takes you through solving your own cube with the beginner (daisy) method.
+- **Mixed practice:** a random cube at a random step; name the step, then solve it.
 
 ## Run
 
@@ -40,6 +45,7 @@ await cube.current.reset();
 
 Conversions are tested against an independent 3D sticker simulator on random scrambles (`src/cube/pattern.test.ts`).
 
-## Next
-
-Camera scan: detect sticker colors per face → `CubeState` → validate → `cube.setState(...)`.
+- **Course engine:** `src/course/beginner.ts` gives the next explainable step for any cube state. A test solves 300 random cubes end to end.
+  - `src/cube/facelets.ts` is a fast sticker engine used for searching, checked against cubing.js.
+  - `src/course/lessons.ts` holds the lesson content. Its practice setups and claims are tested in `lessons.test.ts`.
+- **Scan:** `src/scan/`. Colors are matched against the cube's own centers, with per-photo gain correction and exactly 9 stickers per color. The face orientation is solved by checking which arrangements make a real cube.
