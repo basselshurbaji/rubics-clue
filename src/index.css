@@ -1,0 +1,85 @@
+:root {
+  --bg: #0f1115;
+  --panel: #171a21;
+  --panel-2: #1e222b;
+  --border: #2a2f3a;
+  --text: #e8eaef;
+  --muted: #8b93a3;
+  --accent: #ffd500;
+  --danger: #ff6b5e;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: var(--bg); }
+
+.app { max-width: 1280px; margin: 0 auto; padding: 20px 24px 40px; }
+header { display: flex; align-items: baseline; gap: 16px; margin-bottom: 16px; }
+h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+h1 span { color: var(--accent); }
+.sub { margin: 0; color: var(--muted); font-size: 14px; }
+
+main { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; align-items: start; }
+@media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+
+.stage {
+  position: sticky; top: 20px;
+  height: min(78vh, 720px); min-height: 360px;
+  border: 1px solid var(--border); border-radius: 16px;
+  background: radial-gradient(circle at 50% 40%, #232836, var(--bg) 70%);
+  overflow: hidden;
+}
+@media (max-width: 900px) { .stage { position: relative; top: 0; height: 60vh; } }
+.stage-hint { position: absolute; bottom: 10px; left: 0; right: 0; text-align: center; color: var(--muted); font-size: 12px; pointer-events: none; }
+
+.panel { display: flex; flex-direction: column; gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+h2 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+
+button {
+  font: inherit; font-size: 14px; color: var(--text);
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px;
+  padding: 7px 12px; cursor: pointer; transition: background 0.12s, border-color 0.12s;
+}
+button:hover:not(:disabled) { border-color: #4a5263; background: #252a35; }
+button.primary { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 600; }
+button.primary:hover { background: #ffe14d; }
+
+.pad { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.move { font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 600; padding: 8px 0; }
+.move.ghost { color: var(--muted); font-weight: 500; }
+
+.alg-form { display: flex; gap: 8px; }
+input[type="text"], .alg-form input {
+  flex: 1; min-width: 0; font: inherit; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 14px;
+  color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+}
+.alg-form input:focus { outline: none; border-color: var(--accent); }
+
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+.slider, .check { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
+.slider input { flex: 1; accent-color: var(--accent); }
+.slider span { width: 40px; text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+.check input { accent-color: var(--accent); }
+
+.error { margin: 0; color: var(--danger); font-size: 13px; }
+.issues { margin: 0; padding-left: 18px; color: var(--danger); font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+
+.palette { display: flex; gap: 8px; }
+.swatch { width: 30px; height: 30px; padding: 0; border-radius: 6px; border: 2px solid transparent; }
+.swatch.active { border-color: var(--text); box-shadow: 0 0 0 2px var(--bg) inset; }
+
+.cube-net { align-self: center; }
+.sticker { padding: 0; border: none; border-radius: 3px; display: grid; place-items: center; }
+.sticker:disabled { opacity: 1; }
+.sticker:not(:disabled):hover { filter: brightness(1.15); outline: 2px solid #fff6; }
+.face-label { font-size: 10px; font-weight: 700; color: #0009; }
+
+details summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+details[open] { display: flex; flex-direction: column; gap: 8px; }
+.facelets { display: block; margin-top: 8px; word-break: break-all; font-size: 12px; color: var(--muted); background: var(--bg); padding: 8px; border-radius: 6px; }
+
+.history { margin: 0; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 13px; color: var(--muted); line-height: 1.6; word-break: break-word; }
